@@ -78,3 +78,23 @@ Lambda 还有很多设置需要修改。
 在 Network Interface 控制台中，找到已关联到 Lambda 所在 Subnet 的 Network Interface，然后选择关联刚刚申请到的 Elastic IP。
 
 至此，Lambda 配置完成。
+
+## 测试
+
+如果您担心自己的配置有问题，可以将 lambda 代码换成如下内容
+
+```javascript
+export const handler = async(event) => {
+    const req = await fetch('https://ifconfig.me/', {
+        headers: {'user-agent': 'curl'},
+    })
+    const response = {
+        statusCode: req.status,
+        headers: {'content-type': 'text/plain'},
+        body: await req.text(),
+    };
+    return response;
+};
+```
+
+Deploy 之后访问此函数URL，您应该能看到您的函数正在使用的出口 IP 地址。
