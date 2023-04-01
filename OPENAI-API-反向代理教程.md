@@ -4,88 +4,10 @@
 
 ## 使用 Caddy 反向代理
 
-这个很简单，只需要在服务器的 Caddy 配置文件中添加几行
-
-```textile
-example.com {
-    reverse_proxy /v1/chat/completions https://api.openai.com {
-        header_up Host {upstream_hostport}
-    }
-}
-```
-
-我之所以非常喜欢 Caddy 主要就是因为 Caddyfile 的语法非常简单，以至于我可以将整个配置文件倒着背出来。
-
-接下来在 [chatgpt-api-web](https://github.com/heimoshuiyu/chatgpt-api-web) 的设置中将 API Endpoint 替换成自己的服务器地址。
-
-![](image/setting.webp)
-
-### 跨域请求
-
-对于非常规的跨域请求（特指 **非简单跨域请求**），需要通过发送 method 为 `OPTIONS` 的预检请求来询问服务器能够接收哪些方法和头字段。默认情况下，Caddy 会将该请求转发到 OPENAI，然后 OPENAI 会返回正确的结果。然后 Caddy 再将结果返回给客户端，可以正常工作，只是稍微有点慢，因为浏览器必须在拿到预检请求的结果之后才能真正发起 API 请求。
-
-可以让 Caddy 直接返回预检请求，从而处理这个问题。
-
-```textile
-example.com {
-    @cors {
-        method OPTIONS
-        path /v1/chat/completions
-    }
-    respond @cors 200
-    header @cors {
-        Access-Control-Allow-Origin: "*"
-        Access-Control-Allow-Methods: "*"
-        Access-Control-Allow-Headers: "*"
-    }
-}
-```
-
-### 隐藏所有额外的请求头
-
-随着我分享的链接越来越多，不断出现账号被封的情况。初步猜测是因为 HTTP 请求中多余的 headers，让 OPENAI 发现了这些请求来自中国大陆或者来自大量的不同客户端。
-
-目前的发送 API 请求的路径是：
-
-```textile
-网页 -> Cloudflare -> VPS -> OPENAI
-```
-
-在各个环节抓包发现：
-
-- 微信添加了 `X-Forwarded-For`
-
-- 不同浏览器设置了不同的 `User-Agent`
-
-- 由于跨域请求和其他什么乱七八糟的网页东西添加了 `Origin`，`Referer` 和 `Sec-Fetch-*`
-
-- Cloudflare 添加了 `Cdn-*` 和 `cf-*`
-
-- Caddy 添加了几个 `X-Forwarede-*`
-
-其他客户端或 CDN 可能会添加其他的不同请求头。虽然未知的请求头是无害的，但仍然有被封禁的风险。
-
-从 `v2.6.5` 版本开始，可以使用 `-*` 语法保留特定的请求头。**请注意，写这篇教程的时候 `v2.6.5` 还未 release**
-
-```textile
-example.com {
-    reverse_proxy /v1/chat/completions https://api.openai.com {
-        header_up -*
-        header_up Host {upstream_hostport}
-        header_up Authorization {http.request.header.authorization}
-        header_up Content-Type {http.request.header.content-type}
-    }
-}
-```
-
-### 完整配置文件
-
 下面是我正在使用的完整 Caddyfile 配置文件内容。具体细节请参考 [Caddy 文档](https://caddyserver.com/docs/caddyfile/directives)。
 
 ```caddyfile
 example.com {
-  reverse_proxy /v2ray 127.0.0.1:2333
-
   handle /your/secret/api/path {
     rewrite /your/secret/api/path /v1/chat/completions
     @cors {
