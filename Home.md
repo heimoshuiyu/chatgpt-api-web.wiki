@@ -8,3 +8,4 @@
 
 - [OPENAI API 反向代理教程 - 使用 caddy](https://github.com/heimoshuiyu/chatgpt-api-web/wiki/OPENAI-API-%E5%8F%8D%E5%90%91%E4%BB%A3%E7%90%86%E6%95%99%E7%A8%8B)
 - [OPENAI API 反向代理教程 使用 腾讯云函数和 caddy](https://github.com/heimoshuiyu/chatgpt-api-web/wiki/OPENAI-API-%E5%8F%8D%E5%90%91%E4%BB%A3%E7%90%86%E6%95%99%E7%A8%8B-%E4%BD%BF%E7%94%A8-%E8%85%BE%E8%AE%AF%E4%BA%91%E5%87%BD%E6%95%B0%E5%92%8C-caddy)
+- [OPENAI API 反向代理教程 使用 AWS Lambda](https://github.com/heimoshuiyu/chatgpt-api-web/wiki/OPENAI-API-%E5%8F%8D%E5%90%91%E4%BB%A3%E7%90%86%E6%95%99%E7%A8%8B-%E4%BD%BF%E7%94%A8-AWS-Lambda)
